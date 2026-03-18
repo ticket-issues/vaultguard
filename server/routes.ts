@@ -30,7 +30,7 @@ export async function registerRoutes(
 
   app.get("/api/config", (_req, res) => {
     res.json({
-      walletConnectProjectId: process.env.WALLETCONNECT_PROJECT_ID || "",
+      walletConnectProjectId: process.env.WALLETCONNECT_ID || "",
     });
   });
 

@@ -26,6 +26,9 @@ export default defineConfig({
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
     },
   },
+  define: {
+    'import.meta.env.VITE_WALLETCONNECT_PROJECT_ID': JSON.stringify(process.env.WALLETCONNECT_ID || ''),
+  },
   root: path.resolve(import.meta.dirname, "client"),
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),

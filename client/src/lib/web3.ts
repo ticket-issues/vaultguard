@@ -20,8 +20,20 @@ declare global {
 
 export type WalletProvider = "metamask" | "coinbase" | "phantom" | "trust" | "rainbow" | "walletconnect";
 
-function getWCProjectId(): string {
-  return import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || "";
+let _cachedProjectId: string | null = null;
+
+async function getWCProjectId(): Promise<string> {
+  const fromEnv = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || "";
+  if (fromEnv) return fromEnv;
+  if (_cachedProjectId) return _cachedProjectId;
+  try {
+    const res = await fetch("/api/config");
+    const data = await res.json();
+    _cachedProjectId = data.walletConnectProjectId || "";
+    return _cachedProjectId;
+  } catch {
+    return "";
+  }
 }
 
 export function isMobile(): boolean {
@@ -88,7 +100,7 @@ export async function connectPhantom(): Promise<string> {
 let wcProviderInstance: InstanceType<typeof EthereumProvider> | null = null;
 
 export async function connectWalletConnect(): Promise<string> {
-  const projectId = getWCProjectId();
+  const projectId = await getWCProjectId();
   if (!projectId) {
     throw new Error("WalletConnect Project ID not configured.");
   }
